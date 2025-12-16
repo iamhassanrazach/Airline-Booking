@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Timeout Airline Booking</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 40px;
+      }
+      input,
+      select,
+      button {
+        margin: 5px;
+        padding: 8px;
+      }
+      .section {
+        margin-bottom: 30px;
+      }
+      #results {
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Timeout Airline Booking System</h1>
+
+    <div class="section">
+      <h2>Search Available Flights</h2>
+      Departure City: <input id="depCity" placeholder="e.g. Paris" /><br />
+      Arrival City: <input id="arrCity" placeholder="e.g. London" /><br />
+      Departure Date: <input type="date" id="depDate" /><br />
+      <button onclick="searchFlights()">Search Flights</button>
+      <div id="flightResults"></div>
+    </div>
+
+    <div class="section">
+      <h2>Book a Flight</h2>
+      First Name: <input id="firstname" /><br />
+      Last Name: <input id="lastname" /><br />
+      Passport Number: <input id="passport" /><br />
+      Birthdate: <input type="date" id="birthdate" /><br />
+      Flight Number: <input id="flightNumber" placeholder="e.g. TA123" /><br />
+      Seat Type:
+      <select id="seatType">
+        <option>ECONOMY</option>
+        <option>BUSINESS</option>
+        <option>PREMIUM</option>
+        <option>FIRST</option></select
+      ><br />
+      <button onclick="bookFlight()">Book Now</button>
+      <div id="bookResult"></div>
+    </div>
+
+    <script>
+      function searchFlights() {
+        const dep = document.getElementById("depCity").value;
+        const arr = document.getElementById("arrCity").value;
+        const date = document.getElementById("depDate").value;
+
+        fetch(
+          `/api/flights/search?departureCity=${dep}&arrivalCity=${arr}&departureDate=${date}`
+        )
+          .then((res) => res.json())
+          .then((flights) => {
+            let html = "<h3>Available Flights:</h3>";
+            flights.forEach((f) => {
+              html += `<p><strong>${f.flightNumber}</strong> ${f.departureCity} → ${f.arrivalCity} 
+                                 | Dep: ${f.departureHour} | Seats: Eco(${f.availableEconomy}) Bus(${f.availableBusiness}) 
+                                 Prem(${f.availablePremium}) First(${f.availableFirst})</p>`;
+            });
+            document.getElementById("flightResults").innerHTML = html;
+          })
+          .catch((err) => alert("Error: " + err));
+      }
+
+      function bookFlight() {
+        const params = new URLSearchParams({
+          lastname: document.getElementById("lastname").value,
+          firstname: document.getElementById("firstname").value,
+          passportNumber: document.getElementById("passport").value,
+          birthdate: document.getElementById("birthdate").value,
+          flightNumber: document.getElementById("flightNumber").value,
+          typeOfSeat: document.getElementById("seatType").value,
+        });
+
+        fetch("/api/bookings?" + params, { method: "POST" })
+          .then((res) => res.json())
+          .then((data) => {
+            alert("Booking successful! ID: " + data.idReservation);
+            document.getElementById("bookResult").innerHTML =
+              '<p style="color:green;">Booking confirmed!</p>';
+          })
+          .catch((err) => alert("Booking failed: " + err));
+      }
+    </script>
+  </body>
+</html>
